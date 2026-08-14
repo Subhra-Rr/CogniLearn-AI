@@ -1,0 +1,379 @@
+// ============================================================================
+// CogniLearn AI - Comprehensive E-Learning & Assessment Database Schema
+// Database Engine: PostgreSQL | ORM: Prisma
+// ============================================================================
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+// ----------------------------------------------------------------------------
+// ENUMS
+// ----------------------------------------------------------------------------
+
+enum UserRole {
+  STUDENT
+  INSTRUCTOR
+  ADMIN
+}
+
+enum Difficulty {
+  BEGINNER
+  INTERMEDIATE
+  ADVANCED
+}
+
+enum QuestionType {
+  SINGLE_CHOICE
+  MULTIPLE_CHOICE
+  TRUE_FALSE
+  OPEN_ENDED
+}
+
+enum AttemptStatus {
+  IN_PROGRESS
+  SUBMITTED
+  AI_REVIEW_PENDING
+  COMPLETED
+  ABANDONED
+}
+
+// ----------------------------------------------------------------------------
+// USER & AUTHENTICATION
+// ----------------------------------------------------------------------------
+
+model User {
+  id            String    @id @default(cuid())
+  email         String    @unique
+  name          String
+  avatarUrl     String?
+  role          UserRole  @default(STUDENT)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  // Instructor Relations
+  authoredCourses Course[]    @relation("CourseInstructor")
+  authoredQuizzes Quiz[]      @relation("QuizAuthor")
+
+  // Student Relations
+  enrollments     Enrollment[]
+  quizAttempts    QuizAttempt[]
+  lessonProgress  LessonProgress[]
+  chatHistories   AIChatHistory[]
+  notes           LessonNote[]
+  remediations    RemediationPlan[]
+
+  @@index([email])
+  @@index([role])
+}
+
+// ----------------------------------------------------------------------------
+// COURSE HIERARCHY (Course -> Module -> Lesson)
+// ----------------------------------------------------------------------------
+
+model Course {
+  id          String      @id @default(cuid())
+  title       String
+  slug        String      @unique
+  description String      @db.Text
+  thumbnail   String?
+  category    String
+  difficulty  Difficulty  @default(BEGINNER)
+  isPublished Boolean     @default(true)
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  // Instructor relation
+  instructorId String
+  instructor   User        @relation("CourseInstructor", fields: [instructorId], references: [id], onDelete: Cascade)
+
+  // Course structure
+  modules      Module[]
+  enrollments  Enrollment[]
+  quizzes      Quiz[]
+
+  @@index([instructorId])
+  @@index([category])
+}
+
+model Module {
+  id          String   @id @default(cuid())
+  title       String
+  description String?  @db.Text
+  order       Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  courseId    String
+  course      Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  lessons     Lesson[]
+
+  @@index([courseId, order])
+}
+
+model Lesson {
+  id              String   @id @default(cuid())
+  title           String
+  slug            String
+  contentMarkdown String   @db.Text
+  summary         String?  @db.Text
+  estimatedMinutes Int     @default(15)
+  order           Int      @default(0)
+  videoUrl        String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  moduleId        String
+  module          Module   @relation(fields: [moduleId], references: [id], onDelete: Cascade)
+
+  // Lesson Features
+  quizzes         Quiz[]
+  flashcards      AIFlashcard[]
+  chatHistories   AIChatHistory[]
+  userProgress    LessonProgress[]
+  notes           LessonNote[]
+
+  @@unique([moduleId, slug])
+  @@index([moduleId, order])
+}
+
+// ----------------------------------------------------------------------------
+// INTERACTIVE QUIZ ENGINE & QUESTIONS
+// ----------------------------------------------------------------------------
+
+model Quiz {
+  id              String       @id @default(cuid())
+  title           String
+  description     String?      @db.Text
+  timeLimitSec    Int?         // Optional countdown in seconds (e.g. 600 = 10 min)
+  passingScorePct Float        @default(70.0) // 70% threshold for mastery
+  difficulty      Difficulty   @default(INTERMEDIATE)
+  isAIGenerated   Boolean      @default(false)
+  aiPromptSource  String?      @db.Text // Source text/notes used by Gemini
+  isPublished     Boolean      @default(true)
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+
+  // Author & Context Relations
+  authorId        String
+  author          User         @relation("QuizAuthor", fields: [authorId], references: [id], onDelete: Cascade)
+
+  courseId        String?
+  course          Course?      @relation(fields: [courseId], references: [id], onDelete: SetNull)
+
+  lessonId        String?
+  lesson          Lesson?      @relation(fields: [lessonId], references: [id], onDelete: SetNull)
+
+  // Quiz content & attempts
+  questions       Question[]
+  attempts        QuizAttempt[]
+
+  @@index([authorId])
+  @@index([courseId])
+  @@index([lessonId])
+}
+
+model Question {
+  id              String       @id @default(cuid())
+  order           Int          @default(0)
+  type            QuestionType @default(SINGLE_CHOICE)
+  prompt          String       @db.Text
+  explanation     String?      @db.Text // Detailed learning explanation
+  points          Int          @default(10)
+  difficulty      Difficulty   @default(INTERMEDIATE)
+  rubricCriteria  String?      @db.Text // Target key/rubric for AI open-ended evaluation
+  sampleAnswer    String?      @db.Text
+  tags            String[]     @default([])
+
+  quizId          String
+  quiz            Quiz         @relation(fields: [quizId], references: [id], onDelete: Cascade)
+
+  options         Option[]
+  submissions     AnswerSubmission[]
+
+  @@index([quizId, order])
+}
+
+model Option {
+  id          String   @id @default(cuid())
+  text        String   @db.Text
+  isCorrect   Boolean  @default(false)
+  order       Int      @default(0)
+  explanation String?  @db.Text
+
+  questionId  String
+  question    Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+
+  @@index([questionId])
+}
+
+// ----------------------------------------------------------------------------
+// STUDENT ATTEMPTS & AI EVALUATION SUBMISSIONS
+// ----------------------------------------------------------------------------
+
+model QuizAttempt {
+  id             String        @id @default(cuid())
+  status         AttemptStatus @default(IN_PROGRESS)
+  startedAt      DateTime      @default(now())
+  submittedAt    DateTime?
+  completedAt    DateTime?
+  totalTimeSec   Int           @default(0)
+  scoreAchieved  Float         @default(0.0)
+  totalPossible  Float         @default(100.0)
+  percentage     Float         @default(0.0)
+  passed         Boolean       @default(false)
+  aiSummary      String?       @db.Text
+
+  quizId         String
+  quiz           Quiz          @relation(fields: [quizId], references: [id], onDelete: Cascade)
+
+  userId         String
+  user           User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  answers        AnswerSubmission[]
+  remediation    RemediationPlan?
+
+  @@index([userId, quizId])
+  @@index([status])
+}
+
+model AnswerSubmission {
+  id              String      @id @default(cuid())
+  selectedOptionIds String[]  // For MCQ/TF selection
+  openEndedText   String?     @db.Text // For open-ended answer
+  isCorrect       Boolean?
+  scoreAwarded    Float       @default(0.0)
+  maxScore        Float       @default(10.0)
+  timeSpentSec    Int         @default(0)
+
+  // AI Semantic Grading Feedback
+  aiFeedback      String?     @db.Text
+  aiScoreDetails  Json?       // { semanticAccuracy: 85, clarity: 90, completeness: 80 }
+  aiConfidence    Float?      // 0.0 - 1.0
+
+  attemptId       String
+  attempt         QuizAttempt @relation(fields: [attemptId], references: [id], onDelete: Cascade)
+
+  questionId      String
+  question        Question    @relation(fields: [questionId], references: [id], onDelete: Cascade)
+
+  @@unique([attemptId, questionId])
+  @@index([attemptId])
+  @@index([questionId])
+}
+
+// ----------------------------------------------------------------------------
+// ADAPTIVE REMEDIATION (Triggered on Quiz Score < 70%)
+// ----------------------------------------------------------------------------
+
+model RemediationPlan {
+  id              String      @id @default(cuid())
+  weakPoints      String[]    // 3 bullet points of weak concepts
+  studySuggestions String[]   // Actionable study plan
+  recommendedLessonIds String[] // Suggested lessons to re-visit
+  remediationMarkdown String  @db.Text
+  isResolved      Boolean     @default(false)
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+
+  attemptId       String      @unique
+  attempt         QuizAttempt @relation(fields: [attemptId], references: [id], onDelete: Cascade)
+
+  userId          String
+  user            User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+// ----------------------------------------------------------------------------
+// AI FLASHCARDS & CHAT ASSISTANT HISTORY
+// ----------------------------------------------------------------------------
+
+model AIFlashcard {
+  id          String   @id @default(cuid())
+  front       String   @db.Text
+  back        String   @db.Text
+  mnemonic    String?  @db.Text
+  tag         String?
+  isMastered  Boolean  @default(false)
+  reviewCount Int      @default(0)
+  createdAt   DateTime @default(now())
+
+  lessonId    String
+  lesson      Lesson   @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+
+  @@index([lessonId])
+}
+
+model AIChatHistory {
+  id            String   @id @default(cuid())
+  role          String   // "user" | "model" | "system"
+  message       String   @db.Text
+  groundedLessonContext String? @db.Text
+  timestamp     DateTime @default(now())
+
+  userId        String
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  lessonId      String
+  lesson        Lesson   @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+
+  @@index([userId, lessonId])
+}
+
+// ----------------------------------------------------------------------------
+// PROGRESS & NOTES
+// ----------------------------------------------------------------------------
+
+model Enrollment {
+  id          String    @id @default(cuid())
+  enrolledAt  DateTime  @default(now())
+  progressPct Float     @default(0.0)
+
+  userId      String
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  courseId    String
+  course      Course    @relation(fields: [courseId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, courseId])
+  @@index([userId])
+  @@index([courseId])
+}
+
+model LessonProgress {
+  id          String    @id @default(cuid())
+  isCompleted Boolean   @default(false)
+  lastAccessed DateTime @default(now())
+
+  userId      String
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  lessonId    String
+  lesson      Lesson    @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, lessonId])
+  @@index([userId])
+  @@index([lessonId])
+}
+
+model LessonNote {
+  id        String   @id @default(cuid())
+  content   String   @db.Text
+  updatedAt DateTime @updatedAt
+  createdAt DateTime @default(now())
+
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  lessonId  String
+  lesson    Lesson   @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, lessonId])
+  @@index([userId, lessonId])
+}

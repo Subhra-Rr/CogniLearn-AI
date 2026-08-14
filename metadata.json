@@ -1,0 +1,6 @@
+{
+  "name": "CogniLearn AI - Interactive Assessment & E-Learning Platform",
+  "description": "An AI-native e-learning and interactive assessment platform featuring Gemini-powered quiz generation, contextual AI tutor, automated open-ended response grading, adaptive remediation, and mobile-optimized course player.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
