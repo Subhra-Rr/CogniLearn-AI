@@ -170,27 +170,27 @@ export const CoursePlayer: React.FC<CoursePlayerProps> = ({
   return (
     <div
       id="course-player-layout"
-      className="flex-1 flex flex-col lg:flex-row min-h-[calc(100dvh-4rem)] max-w-7xl mx-auto w-full text-white"
+      className="flex-1 flex flex-col lg:flex-row min-h-[calc(100dvh-4rem)] max-w-7xl mx-auto w-full text-slate-900 dark:text-white"
     >
       {/* Sidebar Lesson Navigation */}
       <aside
         id="course-navigation-sidebar"
         className={`${
           sidebarOpen ? 'w-full lg:w-80' : 'hidden'
-        } bg-slate-900/90 border-r border-slate-800 flex flex-col shrink-0 transition-all duration-200`}
+        } bg-white dark:bg-slate-900/90 border-r border-slate-200 dark:border-slate-800 flex flex-col shrink-0 transition-all duration-200`}
       >
         {/* Course Header Info */}
-        <div className="p-4 border-b border-slate-800 bg-slate-950/60">
+        <div className="p-4 border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/60">
           <div className="flex items-center justify-between">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-indigo-400">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
               {course.category}
             </span>
-            <span className="text-[10px] px-2 py-0.5 rounded bg-slate-800 text-slate-300 font-semibold">
+            <span className="text-[10px] px-2 py-0.5 rounded bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-semibold">
               {course.difficulty}
             </span>
           </div>
-          <h2 className="text-sm font-bold text-slate-100 mt-1 line-clamp-2">{course.title}</h2>
-          <div className="text-[11px] text-slate-400 mt-1 font-medium flex items-center gap-1.5">
+          <h2 className="text-sm font-bold text-slate-900 dark:text-slate-100 mt-1 line-clamp-2">{course.title}</h2>
+          <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-1 font-medium flex items-center gap-1.5">
             <span>By {course.instructorName}</span>
           </div>
         </div>
@@ -200,27 +200,27 @@ export const CoursePlayer: React.FC<CoursePlayerProps> = ({
           {course.modules.map((module, modIdx) => {
             const isExpanded = expandedModules[module.id] !== false;
             return (
-              <div key={module.id} className="rounded-xl bg-slate-950/40 border border-slate-800/80 overflow-hidden">
+              <div key={module.id} className="rounded-xl bg-slate-50 dark:bg-slate-950/40 border border-slate-200 dark:border-slate-800/80 overflow-hidden">
                 <button
                   id={`module-header-${module.id}`}
                   onClick={() => toggleModule(module.id)}
-                  className="w-full text-left p-3 flex items-center justify-between gap-2 hover:bg-slate-800/50 transition min-h-[44px]"
+                  className="w-full text-left p-3 flex items-center justify-between gap-2 hover:bg-slate-100 dark:hover:bg-slate-800/50 transition min-h-[44px]"
                 >
                   <div className="flex items-center gap-2">
-                    <span className="w-5 h-5 rounded-md bg-indigo-500/20 text-indigo-300 font-bold text-[10px] flex items-center justify-center">
+                    <span className="w-5 h-5 rounded-md bg-indigo-500/10 dark:bg-indigo-500/20 text-indigo-600 dark:text-indigo-300 font-bold text-[10px] flex items-center justify-center">
                       {modIdx + 1}
                     </span>
-                    <span className="text-xs font-bold text-slate-200 line-clamp-1">{module.title}</span>
+                    <span className="text-xs font-bold text-slate-800 dark:text-slate-200 line-clamp-1">{module.title}</span>
                   </div>
                   {isExpanded ? (
-                    <ChevronDown className="w-4 h-4 text-slate-400 shrink-0" />
+                    <ChevronDown className="w-4 h-4 text-slate-500 dark:text-slate-400 shrink-0" />
                   ) : (
-                    <ChevronRight className="w-4 h-4 text-slate-400 shrink-0" />
+                    <ChevronRight className="w-4 h-4 text-slate-500 dark:text-slate-400 shrink-0" />
                   )}
                 </button>
 
                 {isExpanded && (
-                  <div className="p-1 space-y-0.5 border-t border-slate-800/60">
+                  <div className="p-1 space-y-0.5 border-t border-slate-200 dark:border-slate-800/60">
                     {module.lessons.map((lesson) => {
                       const isActive = lesson.id === currentLesson.id;
                       const hasQuiz = lesson.quizzes && lesson.quizzes.length > 0;
@@ -236,11 +236,11 @@ export const CoursePlayer: React.FC<CoursePlayerProps> = ({
                           className={`w-full text-left p-2.5 rounded-lg text-xs flex items-center justify-between gap-2 transition min-h-[44px] ${
                             isActive
                               ? 'bg-indigo-600 text-white font-semibold shadow-sm'
-                              : 'text-slate-300 hover:bg-slate-800/80 hover:text-white'
+                              : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/80 hover:text-slate-900 dark:hover:text-white'
                           }`}
                         >
                           <div className="flex items-center gap-2 truncate">
-                            <BookOpen className={`w-3.5 h-3.5 shrink-0 ${isActive ? 'text-white' : 'text-indigo-400'}`} />
+                            <BookOpen className={`w-3.5 h-3.5 shrink-0 ${isActive ? 'text-white' : 'text-indigo-600 dark:text-indigo-400'}`} />
                             <span className="truncate">{lesson.title}</span>
                           </div>
 
@@ -250,7 +250,7 @@ export const CoursePlayer: React.FC<CoursePlayerProps> = ({
                                 className={`text-[9px] px-1.5 py-0.2 rounded font-bold ${
                                   isActive
                                     ? 'bg-indigo-700 text-indigo-100'
-                                    : 'bg-amber-500/20 text-amber-300 border border-amber-500/30'
+                                    : 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30'
                                 }`}
                               >
                                 Quiz
@@ -269,21 +269,21 @@ export const CoursePlayer: React.FC<CoursePlayerProps> = ({
       </aside>
 
       {/* Main Learning Canvas */}
-      <main className="flex-1 flex flex-col bg-slate-950 overflow-y-auto pb-16">
+      <main className="flex-1 flex flex-col bg-slate-50 dark:bg-slate-950 overflow-y-auto pb-16">
         {/* Top Control Bar & Breadcrumbs */}
-        <div className="p-3 sm:p-4 bg-slate-900 border-b border-slate-800 flex flex-wrap items-center justify-between gap-3 sticky top-0 z-20">
+        <div className="p-3 sm:p-4 bg-white/95 dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3 sticky top-0 z-20 backdrop-blur">
           <div className="flex items-center gap-2 truncate">
             <button
               onClick={() => setSidebarOpen(!sidebarOpen)}
-              className="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition min-h-[44px] min-w-[44px] flex items-center justify-center"
+              className="p-2 rounded-lg text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition min-h-[44px] min-w-[44px] flex items-center justify-center"
               title="Toggle Curriculum Sidebar"
             >
               {sidebarOpen ? <PanelLeftClose className="w-4 h-4" /> : <PanelLeft className="w-4 h-4" />}
             </button>
-            <div className="text-xs text-slate-400 truncate">
+            <div className="text-xs text-slate-500 dark:text-slate-400 truncate">
               <span>{course.title}</span>
-              <span className="mx-1.5 text-slate-600">/</span>
-              <span className="text-slate-200 font-semibold">{currentLesson.title}</span>
+              <span className="mx-1.5 text-slate-400 dark:text-slate-600">/</span>
+              <span className="text-slate-800 dark:text-slate-200 font-semibold">{currentLesson.title}</span>
             </div>
           </div>
 
@@ -314,22 +314,22 @@ export const CoursePlayer: React.FC<CoursePlayerProps> = ({
             <button
               id="btn-open-socratic-tutor"
               onClick={onOpenTutor}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-semibold transition active:scale-95 min-h-[40px]"
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold transition active:scale-95 min-h-[40px]"
               title="Ask Grounded Socratic AI Tutor"
             >
-              <MessageSquare className="w-3.5 h-3.5 text-indigo-400" />
+              <MessageSquare className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
               <span className="hidden sm:inline">AI Tutor</span>
             </button>
 
             {/* Tab Navigation Controls */}
-            <div className="flex items-center gap-1 bg-slate-950 p-1 rounded-xl border border-slate-800 text-xs font-semibold">
+            <div className="flex items-center gap-1 bg-slate-100 dark:bg-slate-950 p-1 rounded-xl border border-slate-200 dark:border-slate-800 text-xs font-semibold">
               <button
                 id="tab-lesson-content"
                 onClick={() => setActiveTab('content')}
                 className={`px-3 py-1.5 rounded-lg transition flex items-center gap-1.5 min-h-[36px] ${
                   activeTab === 'content'
                     ? 'bg-indigo-600 text-white shadow-sm'
-                    : 'text-slate-400 hover:text-slate-200'
+                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
                 }`}
               >
                 <BookOpen className="w-3.5 h-3.5" />
@@ -347,10 +347,10 @@ export const CoursePlayer: React.FC<CoursePlayerProps> = ({
                 className={`px-3 py-1.5 rounded-lg transition flex items-center gap-1.5 min-h-[36px] ${
                   activeTab === 'quiz'
                     ? 'bg-indigo-600 text-white shadow-sm'
-                    : 'text-slate-400 hover:text-slate-200'
+                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
                 }`}
               >
-                <Award className="w-3.5 h-3.5 text-amber-300" />
+                <Award className="w-3.5 h-3.5 text-amber-500 dark:text-amber-300" />
                 <span>Quiz ({currentLesson.quizzes?.length || 0})</span>
               </button>
 
@@ -360,7 +360,7 @@ export const CoursePlayer: React.FC<CoursePlayerProps> = ({
                 className={`px-3 py-1.5 rounded-lg transition flex items-center gap-1.5 min-h-[36px] ${
                   activeTab === 'flashcards'
                     ? 'bg-indigo-600 text-white shadow-sm'
-                    : 'text-slate-400 hover:text-slate-200'
+                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
                 }`}
               >
                 <Layers className="w-3.5 h-3.5" />
@@ -373,7 +373,7 @@ export const CoursePlayer: React.FC<CoursePlayerProps> = ({
                 className={`px-3 py-1.5 rounded-lg transition flex items-center gap-1.5 min-h-[36px] ${
                   activeTab === 'notes'
                     ? 'bg-indigo-600 text-white shadow-sm'
-                    : 'text-slate-400 hover:text-slate-200'
+                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
                 }`}
               >
                 <Edit3 className="w-3.5 h-3.5" />
@@ -390,21 +390,21 @@ export const CoursePlayer: React.FC<CoursePlayerProps> = ({
             {currentSummary && (
               <div
                 id="ai-lesson-summary-card"
-                className="bg-gradient-to-br from-indigo-950/70 via-slate-900 to-slate-900 border-2 border-indigo-500/50 rounded-3xl p-5 sm:p-6 space-y-4 shadow-xl shadow-indigo-950/40 animate-in fade-in slide-in-from-top-3 duration-200"
+                className="bg-gradient-to-br from-indigo-50 via-white to-sky-50 dark:from-indigo-950/70 dark:via-slate-900 dark:to-slate-900 border-2 border-indigo-300 dark:border-indigo-500/50 rounded-3xl p-5 sm:p-6 space-y-4 shadow-xl shadow-indigo-500/10 dark:shadow-indigo-950/40 animate-in fade-in slide-in-from-top-3 duration-200"
               >
-                <div className="flex items-center justify-between gap-3 border-b border-indigo-500/20 pb-3">
+                <div className="flex items-center justify-between gap-3 border-b border-indigo-200 dark:border-indigo-500/20 pb-3">
                   <div className="flex items-center gap-2">
-                    <div className="w-8 h-8 rounded-xl bg-indigo-500/20 text-indigo-300 flex items-center justify-center border border-indigo-500/40">
-                      <Sparkles className="w-4 h-4 text-amber-300" />
+                    <div className="w-8 h-8 rounded-xl bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 flex items-center justify-center border border-indigo-500/30">
+                      <Sparkles className="w-4 h-4 text-amber-500 dark:text-amber-300" />
                     </div>
                     <div>
-                      <div className="text-xs font-black uppercase tracking-wider text-indigo-300 flex items-center gap-2">
+                      <div className="text-xs font-black uppercase tracking-wider text-indigo-700 dark:text-indigo-300 flex items-center gap-2">
                         <span>Gemini AI Lesson Summary</span>
-                        <span className="text-[10px] px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-200 font-semibold border border-indigo-500/30">
+                        <span className="text-[10px] px-2 py-0.5 rounded-full bg-indigo-500/15 text-indigo-800 dark:text-indigo-200 font-semibold border border-indigo-500/20">
                           {currentSummary.estimatedReadSeconds}s read
                         </span>
                       </div>
-                      <div className="text-[11px] text-slate-400">
+                      <div className="text-[11px] text-slate-600 dark:text-slate-400">
                         Synthesized pedagogical mental model &amp; key review takeaways
                       </div>
                     </div>
@@ -413,7 +413,7 @@ export const CoursePlayer: React.FC<CoursePlayerProps> = ({
                   <div className="flex items-center gap-1.5">
                     <button
                       onClick={handleSaveSummaryToNotes}
-                      className="px-2.5 py-1.5 bg-indigo-600/80 hover:bg-indigo-600 text-white rounded-xl text-xs font-bold flex items-center gap-1 transition active:scale-95 shadow min-h-[36px]"
+                      className="px-2.5 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-xs font-bold flex items-center gap-1 transition active:scale-95 shadow min-h-[36px]"
                       title="Append summary to personal notes"
                     >
                       <Save className="w-3.5 h-3.5" />
@@ -422,10 +422,10 @@ export const CoursePlayer: React.FC<CoursePlayerProps> = ({
 
                     <button
                       onClick={handleCopySummary}
-                      className="p-1.5 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl transition min-h-[36px] min-w-[36px] flex items-center justify-center"
+                      className="p-1.5 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 rounded-xl transition min-h-[36px] min-w-[36px] flex items-center justify-center"
                       title="Copy summary"
                     >
-                      {copiedSummary ? <Check className="w-4 h-4 text-emerald-400" /> : <Copy className="w-4 h-4" />}
+                      {copiedSummary ? <Check className="w-4 h-4 text-emerald-600 dark:text-emerald-400" /> : <Copy className="w-4 h-4" />}
                     </button>
 
                     <button
@@ -436,7 +436,7 @@ export const CoursePlayer: React.FC<CoursePlayerProps> = ({
                           return next;
                         })
                       }
-                      className="p-1.5 text-slate-400 hover:text-white rounded-xl hover:bg-slate-800 transition min-h-[36px] min-w-[36px] flex items-center justify-center"
+                      className="p-1.5 text-slate-400 hover:text-slate-700 dark:hover:text-white rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition min-h-[36px] min-w-[36px] flex items-center justify-center"
                       title="Dismiss summary card"
                     >
                       <X className="w-4 h-4" />
@@ -445,23 +445,23 @@ export const CoursePlayer: React.FC<CoursePlayerProps> = ({
                 </div>
 
                 {/* Markdown Executive Summary */}
-                <div className="prose prose-invert prose-indigo text-xs sm:text-sm text-slate-200 leading-relaxed max-w-none">
+                <div className="prose dark:prose-invert prose-indigo text-xs sm:text-sm text-slate-800 dark:text-slate-200 leading-relaxed max-w-none">
                   <Markdown>{currentSummary.summaryMarkdown}</Markdown>
                 </div>
 
                 {/* Key Takeaways Chips */}
                 {currentSummary.keyTakeaways && currentSummary.keyTakeaways.length > 0 && (
-                  <div className="pt-3 border-t border-indigo-500/20 space-y-2">
-                    <div className="text-[11px] font-bold text-indigo-300 uppercase tracking-wider">
+                  <div className="pt-3 border-t border-indigo-200 dark:border-indigo-500/20 space-y-2">
+                    <div className="text-[11px] font-bold text-indigo-700 dark:text-indigo-300 uppercase tracking-wider">
                       🎯 Core Takeaways for Immediate Recall:
                     </div>
                     <div className="grid gap-2">
                       {currentSummary.keyTakeaways.map((takeaway, idx) => (
                         <div
                           key={idx}
-                          className="flex items-start gap-2.5 text-xs text-slate-200 bg-slate-950/60 p-2.5 rounded-xl border border-indigo-500/20"
+                          className="flex items-start gap-2.5 text-xs text-slate-800 dark:text-slate-200 bg-white/80 dark:bg-slate-950/60 p-2.5 rounded-xl border border-indigo-200 dark:border-indigo-500/20 shadow-xs"
                         >
-                          <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
+                          <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
                           <span>{takeaway}</span>
                         </div>
                       ))}
@@ -474,10 +474,10 @@ export const CoursePlayer: React.FC<CoursePlayerProps> = ({
             {/* Lesson Title & Summary Hero */}
             <div className="space-y-3">
               <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2 text-xs font-semibold text-indigo-400">
+                <div className="flex items-center gap-2 text-xs font-semibold text-indigo-600 dark:text-indigo-400">
                   <Clock className="w-3.5 h-3.5" />
                   <span>{currentLesson.estimatedMinutes || 15} min read</span>
-                  <span className="text-slate-600">•</span>
+                  <span className="text-slate-400 dark:text-slate-600">•</span>
                   <span>Pedagogical Standard</span>
                 </div>
 
@@ -485,41 +485,41 @@ export const CoursePlayer: React.FC<CoursePlayerProps> = ({
                   <button
                     onClick={handleSummarizeLesson}
                     disabled={isSummarizing}
-                    className="text-xs font-bold text-indigo-400 hover:text-indigo-300 flex items-center gap-1 transition"
+                    className="text-xs font-bold text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 dark:hover:text-indigo-300 flex items-center gap-1 transition"
                   >
-                    <Sparkles className="w-3.5 h-3.5 text-amber-300" />
+                    <Sparkles className="w-3.5 h-3.5 text-amber-500 dark:text-amber-300" />
                     <span>Quick Summary</span>
                   </button>
                 )}
               </div>
 
-              <h1 className="text-2xl sm:text-3xl font-black text-slate-100 tracking-tight">
+              <h1 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-slate-100 tracking-tight">
                 {currentLesson.title}
               </h1>
               {currentLesson.summary && (
-                <p className="text-sm text-slate-300 bg-slate-900/80 p-4 rounded-xl border border-slate-800 leading-relaxed">
+                <p className="text-sm text-slate-700 dark:text-slate-300 bg-white dark:bg-slate-900/80 p-4 rounded-xl border border-slate-200 dark:border-slate-800 leading-relaxed shadow-xs">
                   {currentLesson.summary}
                 </p>
               )}
             </div>
 
             {/* Markdown Body */}
-            <article className="prose prose-invert prose-indigo max-w-none text-slate-200 leading-relaxed text-sm sm:text-base space-y-4">
+            <article className="prose dark:prose-invert prose-indigo max-w-none text-slate-800 dark:text-slate-200 leading-relaxed text-sm sm:text-base space-y-4">
               <Markdown>{currentLesson.contentMarkdown}</Markdown>
             </article>
 
             {/* Assessment Quick Launcher Card */}
             {currentLesson.quizzes && currentLesson.quizzes.length > 0 && (
-              <div className="bg-gradient-to-r from-slate-900 to-indigo-950/60 border border-indigo-500/40 rounded-2xl p-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+              <div className="bg-gradient-to-r from-indigo-50 via-white to-sky-50 dark:from-slate-900 dark:to-indigo-950/60 border border-indigo-200 dark:border-indigo-500/40 rounded-2xl p-6 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-sm">
                 <div className="flex items-center gap-3.5">
-                  <div className="w-12 h-12 rounded-xl bg-indigo-500/20 text-indigo-400 flex items-center justify-center">
+                  <div className="w-12 h-12 rounded-xl bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
                     <Award className="w-6 h-6" />
                   </div>
                   <div>
-                    <h4 className="font-bold text-base text-white">
+                    <h4 className="font-bold text-base text-slate-900 dark:text-white">
                       Lesson Assessment: {currentLesson.quizzes[0].title}
                     </h4>
-                    <p className="text-xs text-slate-300 mt-0.5">
+                    <p className="text-xs text-slate-600 dark:text-slate-300 mt-0.5">
                       {currentLesson.quizzes[0].questions.length} Questions • {currentLesson.quizzes[0].passingScorePct}% Passing Threshold
                     </p>
                   </div>
@@ -554,12 +554,12 @@ export const CoursePlayer: React.FC<CoursePlayerProps> = ({
                 onClose={() => setActiveTab('content')}
               />
             ) : (
-              <div className="bg-slate-900 border border-slate-800 rounded-2xl p-8 text-center text-white space-y-4">
-                <div className="w-12 h-12 rounded-2xl bg-amber-500/20 text-amber-300 mx-auto flex items-center justify-center">
+              <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-8 text-center text-slate-900 dark:text-white space-y-4 shadow-sm">
+                <div className="w-12 h-12 rounded-2xl bg-amber-500/20 text-amber-600 dark:text-amber-300 mx-auto flex items-center justify-center">
                   <Award className="w-6 h-6" />
                 </div>
                 <h3 className="font-bold text-lg">No Quizzes for this Lesson</h3>
-                <p className="text-xs text-slate-400 max-w-md mx-auto">
+                <p className="text-xs text-slate-500 dark:text-slate-400 max-w-md mx-auto">
                   Instructors can generate quizzes instantly using the AI Quiz Generator.
                 </p>
               </div>
@@ -581,11 +581,11 @@ export const CoursePlayer: React.FC<CoursePlayerProps> = ({
         {activeTab === 'notes' && (
           <div className="p-4 sm:p-6 max-w-4xl mx-auto w-full space-y-4">
             <div className="flex items-center justify-between">
-              <h3 className="font-bold text-base text-slate-100 flex items-center gap-2">
-                <Edit3 className="w-4 h-4 text-indigo-400" />
+              <h3 className="font-bold text-base text-slate-900 dark:text-slate-100 flex items-center gap-2">
+                <Edit3 className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
                 <span>Student Study Notes</span>
               </h3>
-              <span className="text-[11px] text-emerald-400 flex items-center gap-1 font-medium">
+              <span className="text-[11px] text-emerald-600 dark:text-emerald-400 flex items-center gap-1 font-medium">
                 <CheckCircle2 className="w-3.5 h-3.5" /> Auto-saved
               </span>
             </div>
@@ -604,7 +604,7 @@ export const CoursePlayer: React.FC<CoursePlayerProps> = ({
                 }))
               }
               placeholder="Write personal takeaways, insights, code snippets, or mnemonics for this lesson..."
-              className="w-full bg-slate-900 border border-slate-800 rounded-2xl p-5 text-base sm:text-sm text-slate-200 placeholder:text-slate-500 focus:outline-none focus:border-indigo-500 transition leading-relaxed font-mono"
+              className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 text-base sm:text-sm text-slate-900 dark:text-slate-200 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-indigo-500 transition leading-relaxed font-mono shadow-xs"
             />
           </div>
         )}

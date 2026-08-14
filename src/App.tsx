@@ -15,6 +15,7 @@ import { AITutorDrawer } from './components/AITutorDrawer';
 import { SchemaViewerModal } from './components/SchemaViewerModal';
 import { ToastProvider, useToast } from './context/ToastContext';
 import { ActivityProvider, useActivity } from './context/ActivityContext';
+import { ThemeProvider } from './context/ThemeContext';
 
 function MainAppContent() {
   const { success: notifySuccess, streak: notifyStreak } = useToast();
@@ -89,9 +90,9 @@ function MainAppContent() {
   return (
     <div
       id="cognilearn-root-app"
-      className="min-h-dvh bg-slate-950 text-slate-100 flex flex-col antialiased selection:bg-indigo-500 selection:text-white"
+      className="min-h-dvh bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col antialiased selection:bg-indigo-500 selection:text-white transition-colors duration-200"
     >
-      {/* Top Navigation Bar with Study Streak Counter */}
+      {/* Top Navigation Bar with Study Streak Counter & Theme Toggle */}
       <Navbar
         currentRole={currentRole}
         onRoleChange={handleRoleChange}
@@ -170,10 +171,12 @@ function MainAppContent() {
 
 export default function App() {
   return (
-    <ToastProvider>
-      <ActivityProvider>
-        <MainAppContent />
-      </ActivityProvider>
-    </ToastProvider>
+    <ThemeProvider>
+      <ToastProvider>
+        <ActivityProvider>
+          <MainAppContent />
+        </ActivityProvider>
+      </ToastProvider>
+    </ThemeProvider>
   );
 }
